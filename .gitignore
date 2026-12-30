@@ -1,10 +1,65 @@
-# .NET
+
+# =========================
+# .NET / ASP.NET Core
+# =========================
 bin/
 obj/
 .vs/
-*.user
+[Bb]uild/
+[Dd]ebug/
+[Rr]elease/
+publish/
+artifacts/
 
-# React
+# Visual Studio
+*.user
+*.suo
+*.cache
+*.pdb
+
+# .NET logs
+*.log
+
+# =========================
+# React / Node.js
+# =========================
 node_modules/
 dist/
+build/
+.next/
+.nuxt/
+coverage/
+
+# =========================
+# Environment / Secrets
+# =========================
 .env
+.env.*
+!.env.example
+secrets.json
+appsettings.Development.json
+
+# =========================
+# IDE
+# =========================
+.vscode/
+.idea/
+
+# =========================
+# OS Files
+# =========================
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# =========================
+# Test Results
+# =========================
+TestResults/
+
+# =========================
+# Temporary Files
+# =========================
+*.tmp
+*.bak
+*.swp

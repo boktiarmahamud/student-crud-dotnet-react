@@ -2,98 +2,42 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using StudentAPI.Models;
 using StudentAPI.Data;
+using StudentAPI.Services;
+using StudentAPI.DTOs;
 
 [Route("api/[controller]")]
 [ApiController]
-public class StudentsController : ControllerBase
+public class StudentsController (IStudentService service) : ControllerBase
 {
-    private readonly StudentDbContext _context;
-    public StudentsController(StudentDbContext context)
-    {
-        _context = context;
-    }
-
-    // GET: api/Student
     [HttpGet]
-    public async Task<ActionResult<IEnumerable<Student>>> GetStudent()
-    {
-        return await _context.Students.ToListAsync();
-    }
+    public async Task<ActionResult<List<StudentResponseDto>>> GetAll() =>
+        await service.GetAllAsync();
 
-    // GET: api/Student/5
     [HttpGet("{id}")]
-    public async Task<ActionResult<Student>> GetStudent(int id)
+    public async Task<ActionResult<StudentResponseDto>> GetById(int id)
     {
-        var student = await _context.Students.FindAsync(id);
-
-        if (student == null)
-        {
-            return NotFound();
-        }
-
-        return student;
+        var s = await service.GetByIdAsync(id);
+        return s is null ? NotFound() : Ok(s);
     }
 
-    // PUT: api/Student/5
-    // To protect from overposting attacks, see https://go.microsoft.com/fwlink/?linkid=2123754
-    [HttpPut("{id}")]
-    public async Task<IActionResult> PutStudent(int? id, Student student)
-    {
-        if (id != student.Id)
-        {
-            return BadRequest();
-        }
-
-        _context.Entry(student).State = EntityState.Modified;
-
-        try
-        {
-            await _context.SaveChangesAsync();
-        }
-        catch (DbUpdateConcurrencyException)
-        {
-            if (!StudentExists(id))
-            {
-                return NotFound();
-            }
-            else
-            {
-                throw;
-            }
-        }
-
-        return NoContent();
-    }
-
-    // POST: api/Student
-    // To protect from overposting attacks, see https://go.microsoft.com/fwlink/?linkid=2123754
     [HttpPost]
-    public async Task<ActionResult<Student>> PostStudent(Student student)
+    public async Task<ActionResult<StudentResponseDto>> Create(StudentCreateDto dto)
     {
-        _context.Students.Add(student);
-        await _context.SaveChangesAsync();
-
-        return CreatedAtAction("GetStudent", new { id = student.Id }, student);
+        var s = await service.CreateAsync(dto);
+        return CreatedAtAction(nameof(GetById), new { id = s.Id }, s);
     }
 
-    // DELETE: api/Student/5
+    [HttpPut("{id}")]
+    public async Task<ActionResult> Update(int id, StudentUpdateDto dto)
+    {
+        var updated = await service.UpdateAsync(id, dto);
+        return updated ? NoContent() : NotFound();
+    }
     [HttpDelete("{id}")]
-    public async Task<IActionResult> DeleteStudent(int? id)
+    public async Task<ActionResult> Delete(int id)
     {
-        var student = await _context.Students.FindAsync(id);
-        if (student == null)
-        {
-            return NotFound();
-        }
-
-        _context.Students.Remove(student);
-        await _context.SaveChangesAsync();
-
-        return NoContent();
+        var deleted = await service.DeleteAsync(id);
+        return deleted ? NoContent() : NotFound();
     }
 
-    private bool StudentExists(int? id)
-    {
-        return _context.Students.Any(e => e.Id == id);
-    }
 }
